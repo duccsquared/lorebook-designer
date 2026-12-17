@@ -1,5 +1,3 @@
-
-
 <template>
   <div class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 w-80">
     <TransitionGroup
@@ -12,7 +10,7 @@
       move-class="transition duration-toast ease-out"
     >
       <div
-        v-for="toast in toasts"
+        v-for="toast in notifications"
         :key="toast.id"
         class="flex items-start gap-3 p-4 rounded-card border shadow-dropdown bg-surface-3"
         :class="[variantStyles[toast.variant].bg, variantStyles[toast.variant].border]"
@@ -40,19 +38,6 @@ import useNotification from '~/composables/useNotification';
 import { Icon } from "@iconify/vue";
 
 const { notifications, removeNotif } = useNotification();
-const toasts = ref([])
-
-watch(notifications, (newVal) => {
-  console.log("Updating", newVal)
-  toasts.value = newVal
-}, { deep: true })
-
-// const props = defineProps({
-//   toasts: { type: Array, required: true }
-// })
-
-// const emit = defineEmits(['dismiss'])
-
 const variantStyles = {
   success: { bg: 'bg-success-subtle', border: 'border-success/20', text: 'text-success-text', icon: 'lucide:circle-check', color: 'text-success' },
   danger: { bg: 'bg-danger-subtle', border: 'border-danger/20', text: 'text-danger-text', icon: 'lucide:circle-x', color: 'text-danger'},

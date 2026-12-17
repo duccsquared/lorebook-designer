@@ -9,9 +9,9 @@
       :class="collapsed ? 'justify-center px-0' : ''"
     >
       <div class="w-8 h-8 rounded-control bg-primary flex items-center justify-center shrink-0">
-        <Icon icon="lucide:hop" class="w-icon-small h-icon-small shrink-0 text-white"></Icon>
+        <Icon icon="lucide:book-open" class="w-icon-small h-icon-small shrink-0 text-white"></Icon>
       </div>
-      <span v-if="!collapsed" class="text-heading font-heading text-text-strong whitespace-nowrap">Taskflow</span>
+      <span v-if="!collapsed" class="text-heading font-heading text-text-strong whitespace-nowrap">Lorebook Designer</span>
     </div>
 
     <!-- Nav -->
@@ -63,18 +63,6 @@
         </div>
       </template>
     </nav>
-
-    <!-- Bottom controls -->
-    <div class="p-4 border-t border-border-subtle space-y-2">
-      <!-- Plan pill (expanded only) -->
-      <div
-        v-if="!collapsed"
-        class="flex items-center justify-between px-3 py-2 rounded-input bg-surface-3 whitespace-nowrap"
-      >
-        <span class="text-caption font-caption text-text-muted">Team plan</span>
-        <span class="text-caption font-caption px-2 py-0.5 rounded-pill bg-secondary-subtle text-secondary-text">Pro</span>
-      </div>
-    </div>
   </aside>
 </template>
 <script setup>
@@ -88,36 +76,23 @@ const { collapsed, toggleCollapsed } = useSidebar();
 
 const PENDING_ICON = 'lucide:loader-circle';
 
-const openTabs = ref(new Set(['category']));
+const openTabs = ref(new Set());
 // id of the item whose navigation has been requested but hasn't finished yet
 const pendingId = ref(null);
 const emit = defineEmits(['select'])
 
 const tabItems = reactive([
     {
-        id: "home",
-        name: "Home",
-        icon: "lucide:home",
+        id: "library",
+        name: "Library",
+        icon: "lucide:library",
         link: "/"
     },
     {
-        id: "category",
-        name: "Category",
-        icon: "lucide:clipboard-list",
-        subTabs: [
-          {
-            id: "subtab1",
-            name: "Subtab 1",
-            icon: "lucide:sun",
-            link: "/"
-          },
-          {
-            id: "subtab2",
-            name: "Subtab 2",
-            icon: "lucide:moon",
-            link: "/"
-          }
-        ]
+        id: "settings",
+        name: "Settings",
+        icon: "lucide:settings",
+        link: "/settings"
     },
 ])
 
@@ -132,7 +107,7 @@ const matchesPath = (link, path) =>
   link === '/' ? path === '/' : path === link || path.startsWith(link + '/');
 
 // The single best match wins: longest link first, and the earliest item wins ties.
-// This keeps "/" (Home) from lighting up for every page, and means items that
+// This keeps "/" (Library) from lighting up for every page, and means items that
 // share a link can't all highlight at once.
 const activeItem = computed(() => {
   const path = route.path.replace(/\/+$/, '') || '/';

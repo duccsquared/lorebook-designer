@@ -1,75 +1,14 @@
-# Nuxt Minimal Starter
+# Lorebook Designer
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+An AI-assisted lorebook editor for SillyTavern. It runs entirely in the browser, with no backend.
 
-## Setup
+See [PLAN.md](PLAN.md) for the features, architecture and build phases, and [designSpec.md](designSpec.md) for the design tokens.
 
-Make sure to install dependencies:
+## Commands
 
-```bash
-# npm
-npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
-```
-
-## Development Server
-
-Start the development server on `http://localhost:3000`:
-
-```bash
-# npm
-npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
-```
-
-## Production
-
-Build the application for production:
-
-```bash
-# npm
-npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
-```
-
-Locally preview production build:
-
-```bash
-# npm
-npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
-```
-
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies |
+| `npm run dev` | Development server on `http://localhost:3000` |
+| `npm test` | Run the tests |
+| `npm run generate` | Build the static site into `.output/public` |

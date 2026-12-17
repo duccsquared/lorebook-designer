@@ -12,7 +12,7 @@ export const useErrorWrapper = (func, loadingRef = null) => {
     }
     catch(e) {
       console.error(e)
-      showError(`API Error: ${e?.response?.data?.message ?? e}`);
+      showError('Something went wrong', e?.message ?? String(e));
     }
     finally {
       if(loadingRef != null) {

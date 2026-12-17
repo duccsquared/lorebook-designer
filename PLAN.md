@@ -154,7 +154,7 @@ Each phase ends in something usable.
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0. Foundation | `git init`, `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
+| 0. Foundation | `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
 | 1. Data | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
 | 2. Editor | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
 | 3. Testing tools | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |

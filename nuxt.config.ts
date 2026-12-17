@@ -3,10 +3,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   srcDir: 'app',
-  modules: ['@nuxtjs/tailwindcss', '@nuxt/image'],
+  // All data lives in the browser (no backend), so there is nothing to render on a server
+  ssr: false,
+  modules: ['@nuxtjs/tailwindcss', '@nuxt/image', '@pinia/nuxt'],
   css: ['~/assets/tokens.css'],
   app: {
     head: {
+      title: 'Lorebook Designer',
+      htmlAttrs: { lang: 'en' },
       link: [
         {
           rel: 'stylesheet',
