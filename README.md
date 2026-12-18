@@ -11,4 +11,5 @@ See [PLAN.md](PLAN.md) for the features, architecture and build phases, and [des
 | `npm install` | Install dependencies |
 | `npm run dev` | Development server on `http://localhost:3000` |
 | `npm test` | Run the tests |
+| `npm run typecheck` | Check the TypeScript code |
 | `npm run generate` | Build the static site into `.output/public` |

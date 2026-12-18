@@ -44,32 +44,39 @@ app/
 
 **Zod** (already installed) validates imported files and AI responses.
 
-**Dependencies to add:** `pinia`, `idb`, a tokenizer such as `gpt-tokenizer`, `typescript`, `vitest`.
+**Dependencies added:** `pinia`, `idb`, `gpt-tokenizer`, `typescript`, `vitest`, plus `fake-indexeddb` and `@types/node` for tests. `npm run typecheck` checks the TypeScript core.
 
 ## 3. Data model
+
+As built in `app/lorebook/types.ts`:
 
 ```ts
 Lorebook {
   format: 'lorebook-designer', version: 1
   id, name, description, createdAt, updatedAt
-  scanSettings { scanDepth, budgetTokens, recursive, caseSensitive, wholeWords }
+  scanSettings { scanDepth?, tokenBudget?, recursive? }
   entries: Record<id, Entry>
+  nextUid                         // next SillyTavern uid; uids are never reused
   templates: Template[]           // custom templates travel with the file
-  sillyTavernExtra                // unknown top-level fields, kept as-is
+  stFile.topLevel                 // top-level fields of an imported file that the app does not model, kept as-is
 }
 
 Entry {
   id, parentId, sortIndex         // the tree
-  uid                             // SillyTavern's number, never reused or changed
+  uid                             // SillyTavern's number
   title                           // SillyTavern "comment"
   content                         // may contain {{children}}
   summary, summarySourceHash      // hash detects a stale summary
-  keys[], secondaryKeys[], selectiveLogic
-  constant, enabled, order, position, depth, probability
+  keys[], secondaryKeys[], enabled, constant
   tags[], links[], templateId
-  sillyTavernExtra                // every other field, kept as-is
+  st                              // SillyTavern's own settings under its own names: order, position,
+                                  // depth, probability, selectiveLogic, group, sticky, ...
+  extra                           // SillyTavern entry fields the app does not model, kept as-is
+  stAbsent                        // SillyTavern fields that were missing in the file, so they stay missing
 }
 ```
+
+All changes go through `applyOperations` (`operations.ts`). It returns a snapshot of what it changed, which `History` uses for undo and redo.
 
 **Child summaries.** `{{children}}` expands to one line per enabled direct child: `- Title: summary`. It expands one level only, so it cannot loop. Other macros such as `{{char}}` and `{{user}}` are left alone.
 
@@ -79,11 +86,15 @@ Entry {
 
 A World Info file is `{ "entries": { "<uid>": { ... } } }`.
 
-- **Import:** map known fields, keep all others, and place entries at the top level. The user, or the AI organizer, arranges them afterwards.
-- **Export:** flatten the tree, expand `{{children}}`, and write every field with SillyTavern's defaults (`selective: true`, `order: 100`, `probability: 100`, `useProbability: true`).
-- **Lost in export:** hierarchy, summaries, links and templates. The native file is the master copy.
-- **To test in phase 1:** whether SillyTavern keeps an extra field on an entry after it is edited and saved there. If it does, store the app's data in it, so that a re-import restores the tree.
-- **Round-trip rule:** import then export of an untouched file changes nothing in any entry.
+**What the sample files showed.** Both are Chub-style exports that carry two sets of field names for each entry: SillyTavern's own (`key`, `order`, `disable`, `comment`) and card-style copies (`keys`, `insertion_order`, `enabled`, `name`, `priority`, `extensions.*`). SillyTavern edits only its own fields, so after edits the copies are stale (for example `disable: true` next to `enabled: true`). The app therefore reads SillyTavern's fields as the truth and carries the copies through untouched in `extra`, without syncing them.
+
+- **Import:** map SillyTavern's fields, keep all others, and place entries at the top level, in SillyTavern's display order. The user, or the AI organizer, arranges them afterwards. Entries may be an object keyed by uid or a list.
+- **Export:** flatten the tree, expand `{{children}}`, and write only the fields the entry had, plus any the user changed from SillyTavern's defaults. New entries get every field.
+- **Missing or wrongly typed values:** a missing field gets its SillyTavern default inside the app but stays missing in the export until it is changed. A value of the wrong type is kept as it was.
+- **App data inside the file:** SillyTavern keeps unknown entry fields when it saves, so the export stores tree position, summaries, tags, links and the unexpanded text under a `lorebookDesigner` key on each entry that needs it. Re-importing restores them. If the text was edited in SillyTavern after the export, that edit wins. Pass `embedAppData: false` for a clean file. Untouched entries get no extra key.
+- **Not synced:** the native file remains the master copy; SillyTavern does not know about the tree.
+- **Round-trip rule, tested on both sample files:** import then export of an untouched file gives back exactly the original.
+- **Imports always create a new lorebook** in the library, so opening a file twice never overwrites anything.
 
 ## 5. Features
 
@@ -154,8 +165,8 @@ Each phase ends in something usable.
 
 | Phase | Work | Done when |
 |---|---|---|
-| 0. Foundation | `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
-| 1. Data | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
+| 0. Foundation (done) | `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
+| 1. Data (done) | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
 | 2. Editor | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
 | 3. Testing tools | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
 | 4. AI basics | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |

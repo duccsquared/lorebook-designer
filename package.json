@@ -8,7 +8,8 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.core.json"
   },
   "dependencies": {
     "@iconify/vue": "^5.0.1",
@@ -27,6 +28,8 @@
   },
   "devDependencies": {
     "@nuxtjs/tailwindcss": "^6.14.0",
+    "@types/node": "^24.19.5",
+    "fake-indexeddb": "^6.2.9",
     "typescript": "~5.9",
     "vitest": "^5.1.2"
   }
