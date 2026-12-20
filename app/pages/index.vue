@@ -33,7 +33,10 @@
         :default-sort="{ key: 'updatedAt', direction: 'desc' }"
       >
         <template #cell-name="{ row }">
-          <p class="text-body font-body text-text-strong">{{ row.name }}</p>
+          <NuxtLink
+            :to="{ path: '/editor', query: { id: row.id } }"
+            class="text-body font-body text-text-strong hover:text-primary-text hover:underline"
+          >{{ row.name }}</NuxtLink>
           <p class="text-caption font-caption" :class="exportNote(row).warn ? 'text-danger-text' : 'text-text-muted'">
             {{ exportNote(row).text }}
           </p>
@@ -41,6 +44,7 @@
         <template #cell-updatedAt="{ row }"><span class="whitespace-nowrap">{{ formatDate(row.updatedAt) }}</span></template>
         <template #cell-actions="{ row }">
           <div class="flex justify-end gap-2 whitespace-nowrap">
+            <AppButton size="sm" :to="{ path: '/editor', query: { id: row.id } }">Open</AppButton>
             <AppButton
               size="sm"
               variant="outline"
@@ -107,7 +111,10 @@ import {
   listBooks,
 } from '~/storage/library'
 
+const router = useRouter()
+const lorebookStore = useLorebookStore()
 const { showSuccess, showError } = useNotification()
+const openEditor = (id) => router.push({ path: '/editor', query: { id } })
 const { formatDate } = useFormatDate()
 
 const columns = [
@@ -159,7 +166,7 @@ const doCreate = async () => {
     const book = await createNewLorebook(newName.value)
     createOpen.value = false
     showSuccess('Lorebook created', book.name)
-    await refresh()
+    await openEditor(book.id)
   } catch (e) {
     showError('Could not create the lorebook', e?.message ?? String(e))
   }
@@ -168,17 +175,21 @@ const doCreate = async () => {
 const onFilesChosen = async (event) => {
   const files = [...(event.target.files ?? [])]
   event.target.value = ''
+  const opened = []
   for (const file of files) {
     try {
       const { book, warnings, kind } = await importLorebookFile(file)
       const count = Object.keys(book.entries).length
       const source = kind === 'native' ? 'native file' : 'SillyTavern file'
       const note = warnings.length ? ` · ${warnings.length} problem(s) repaired` : ''
+      opened.push(book)
       showSuccess(`Opened ${book.name}`, `${count} entries from a ${source}${note}`)
     } catch (e) {
       showError(`Could not open ${file.name}`, e?.message ?? String(e))
     }
   }
+  // A single file goes straight into the editor
+  if (opened.length === 1 && files.length === 1) return openEditor(opened[0].id)
   await refresh()
 }
 
@@ -197,6 +208,7 @@ const doDelete = async () => {
   toDelete.value = null
   if (!book) return
   try {
+    if (lorebookStore.book?.id === book.id) lorebookStore.close()
     await deleteBook(book.id)
     showSuccess('Lorebook deleted', book.name)
     await refresh()

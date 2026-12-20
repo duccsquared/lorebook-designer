@@ -1,3 +1,4 @@
+import { BUILTIN_TEMPLATE_IDS } from './templates'
 import type { Entry, Lorebook } from './types'
 
 export interface Normalized {
@@ -71,7 +72,7 @@ export function normalizeLorebook(input: Lorebook): Normalized {
   if (removedLinks) warnings.push(`Removed ${removedLinks} link(s) to entries that do not exist.`)
 
   // Unknown templates
-  const templateIds = new Set(input.templates.map((template) => template.id))
+  const templateIds = new Set([...BUILTIN_TEMPLATE_IDS, ...input.templates.map((template) => template.id)])
   for (const entry of Object.values(entries)) {
     if (entry.templateId !== null && !templateIds.has(entry.templateId)) {
       entries[entry.id] = { ...entry, templateId: null }

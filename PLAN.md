@@ -167,7 +167,7 @@ Each phase ends in something usable.
 |---|---|---|
 | 0. Foundation (done) | `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
 | 1. Data (done) | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
-| 2. Editor | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
+| 2. Editor (done) | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
 | 3. Testing tools | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
 | 4. AI basics | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |
 | 5. AI at scale | Organizer, review screen, consistency checker | A bulk change can be partly accepted and undone |

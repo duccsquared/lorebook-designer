@@ -31,7 +31,7 @@
             class="w-icon-normal h-icon-normal shrink-0"
             :class="isPending(item.id) ? 'motion-safe:animate-spin' : ''"
           ></Icon>
-          <span v-if="!collapsed" class="flex-1 text-left whitespace-nowrap">{{ item.name }}</span>
+          <span v-if="!collapsed" class="flex-1 text-left truncate">{{ item.name }}</span>
           <Icon
             v-if="!collapsed && item.subTabs?.length"
             :icon="isOpen(item.id) ? 'lucide:chevron-down' : 'lucide:chevron-right'"
@@ -81,26 +81,32 @@ const openTabs = ref(new Set());
 const pendingId = ref(null);
 const emit = defineEmits(['select'])
 
-const tabItems = reactive([
-    {
-        id: "library",
-        name: "Library",
-        icon: "lucide:library",
-        link: "/"
-    },
-    {
-        id: "settings",
-        name: "Settings",
-        icon: "lucide:settings",
-        link: "/settings"
-    },
-])
+const lorebookStore = useLorebookStore();
+
+// The open lorebook gets its own entry, so the editor is one click away from Library or Settings
+const tabItems = computed(() => {
+  const items = [
+    { id: "library", name: "Library", icon: "lucide:library", link: "/" },
+  ];
+  const book = lorebookStore.book;
+  if (book) {
+    items.push({
+      id: "editor",
+      name: book.name || "Untitled",
+      icon: "lucide:book-open-text",
+      link: "/editor",
+      to: { path: "/editor", query: { id: book.id } },
+    });
+  }
+  items.push({ id: "settings", name: "Settings", icon: "lucide:settings", link: "/settings" });
+  return items;
+});
 
 /* ---------- Active item (derived from the route) ---------- */
 
 // Every item that actually navigates somewhere (leaf items + subtabs)
 const navigableItems = computed(() =>
-  tabItems.flatMap((item) => (item.subTabs?.length ? item.subTabs : [item])).filter((t) => t.link)
+  tabItems.value.flatMap((item) => (item.subTabs?.length ? item.subTabs : [item])).filter((t) => t.link)
 );
 
 const matchesPath = (link, path) =>
@@ -134,7 +140,7 @@ const toggleOpen = (item) => {
 watch(
   activeItem,
   (id) => {
-    const parent = tabItems.find((item) => item.subTabs?.some((s) => s.id === id));
+    const parent = tabItems.value.find((item) => item.subTabs?.some((s) => s.id === id));
     if (parent && !openTabs.value.has(parent.id)) {
       openTabs.value = new Set(openTabs.value).add(parent.id);
     }
@@ -185,7 +191,7 @@ const onSelect = async (tab) => {
 
   pendingId.value = tab.id;
   try {
-    const failure = await router.push(tab.link);
+    const failure = await router.push(tab.to ?? tab.link);
     // push() resolves with a failure (duplicated, cancelled, aborted) instead of throwing.
     // Only clear if no newer click has taken over as the pending item.
     if (failure && pendingId.value === tab.id) pendingId.value = null;
