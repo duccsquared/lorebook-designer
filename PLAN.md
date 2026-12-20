@@ -113,7 +113,9 @@ A World Info file is `{ "entries": { "<uid>": { ... } } }`.
 | Plain and regex keys, case, whole words | Probability (shown as a percentage) |
 | Secondary key logic, constant, disabled | Inclusion groups |
 | Recursion and token budget | Sticky, cooldown, delay |
-| Insertion order | Vector matching, character filters |
+| Insertion order, delay, delay until recursion | Vector matching, character filters, generation types |
+
+Scan depth, token budget and recursion are global settings in SillyTavern, not part of the lorebook, so the tester has its own, remembered in the browser. When the budget is limited it takes always-active entries first, then higher order, and drops everything after the first entry that does not fit. The SillyTavern documentation is not fully clear on these points.
 
 **Keyword suggestions**
 1. Local checks, no AI: duplicates, overlaps, very short or common words, entries with no way to fire.
@@ -154,9 +156,7 @@ A World Info file is `{ "entries": { "<uid>": { ... } } }`.
 | Route | Purpose |
 |---|---|
 | `/` | Lorebook list: new, open file, import, delete |
-| `/book/[id]` | Tree, editor, search and filter |
-| `/book/[id]/test` | Trigger tester |
-| `/book/[id]/check` | Consistency findings |
+| `/editor?id=` | Tree, editor, search and filter, with tabs for the trigger tester and keyword checks |
 | `/settings` | API key, model, theme |
 
 ## 8. Phases
@@ -168,7 +168,7 @@ Each phase ends in something usable.
 | 0. Foundation (done) | `ssr: false`, clean the skeleton, add dependencies and Vitest | The app builds with no demo content |
 | 1. Data (done) | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
 | 2. Editor (done) | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
-| 3. Testing tools | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
+| 3. Testing tools (done; comparison with SillyTavern pending) | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
 | 4. AI basics | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |
 | 5. AI at scale | Organizer, review screen, consistency checker | A bulk change can be partly accepted and undone |
 | 6. Polish | Mobile navigation, accessibility, errors, deployment | Deployed as a static site |

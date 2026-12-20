@@ -54,7 +54,10 @@
         @update:model-value="patch({ content: $event }, 'content')"
       />
       <div class="flex flex-wrap items-center justify-between gap-2 text-caption font-caption text-text-muted">
-        <span>{{ entry.content.length }} characters</span>
+        <span>
+          {{ entry.content.length }} characters · ~{{ tokens }} tokens
+          <template v-if="hasChildrenTag">with child summaries</template>
+        </span>
         <span class="flex flex-wrap gap-2">
           <AppButton v-if="childCount && !hasChildrenTag" size="sm" variant="outline" icon="lucide:list-tree" @click="insertChildren">
             Insert child summaries
@@ -166,7 +169,7 @@
         <AppSelect v-if="entry.st.position === 4" :model-value="entry.st.role ?? 0" label="Sent as" :options="roleOptions" @update:model-value="patchSt({ role: Number($event) })" />
         <AppInput :model-value="entry.st.order" type="number" label="Order" hint="Higher numbers are placed later" @update:model-value="patchNumber('order', $event)" />
         <AppInput :model-value="entry.st.probability ?? ''" type="number" label="Chance (%)" hint="Leave empty for always" @update:model-value="patchSt({ probability: toNullable($event), useProbability: $event !== '' })" />
-        <AppInput :model-value="entry.st.scanDepth ?? ''" type="number" label="Scan depth" hint="Empty uses the lorebook's setting" @update:model-value="patchSt({ scanDepth: toNullable($event) })" />
+        <AppInput :model-value="entry.st.scanDepth ?? ''" type="number" label="Scan depth" hint="Empty uses SillyTavern's setting" @update:model-value="patchSt({ scanDepth: toNullable($event) })" />
         <AppInput :model-value="entry.st.group" label="Inclusion group" hint="Only one entry of a group is used" @update:model-value="patchSt({ group: String($event) })" />
         <AppInput :model-value="entry.st.sticky ?? ''" type="number" label="Sticky" hint="Messages it stays active after triggering" @update:model-value="patchSt({ sticky: toNullable($event) })" />
         <AppInput :model-value="entry.st.cooldown ?? ''" type="number" label="Cooldown" hint="Messages before it can trigger again" @update:model-value="patchSt({ cooldown: toNullable($event) })" />
@@ -192,6 +195,7 @@ import { CHILDREN_PLACEHOLDER, ancestorsOf, buildChildIndex, expandContent, hasP
 import type { EntryPatch } from '~/lorebook/operations'
 import { markSummaryFreshPatch, summaryEditPatch, summaryStatus } from '~/lorebook/summary'
 import { findTemplate } from '~/lorebook/templates'
+import { countTokens } from '~/lorebook/tokens'
 import type { Entry, Lorebook, StSettings } from '~/lorebook/types'
 
 const props = defineProps<{ book: Lorebook; entry: Entry }>()
@@ -240,6 +244,7 @@ const template = computed(() => findTemplate(props.book, props.entry.templateId)
 const status = computed(() => summaryStatus(props.book, props.entry, index.value))
 const hasChildrenTag = computed(() => hasPlaceholder(props.entry.content))
 const exported = computed(() => expandContent(props.book, props.entry, index.value))
+const tokens = computed(() => countTokens(exported.value))
 const linked = computed(() => props.entry.links.map((id) => props.book.entries[id]).filter((e): e is Entry => !!e))
 const linkedFromList = computed(() => linkedFrom(props.book, props.entry.id))
 

@@ -19,6 +19,22 @@
             {{ saveText }}
           </p>
         </div>
+        <nav class="flex rounded-control border border-border p-0.5" aria-label="View">
+          <button
+            v-for="tab in VIEWS"
+            :key="tab.value"
+            type="button"
+            class="rounded px-3 py-1 text-secondary font-secondary"
+            :class="view === tab.value ? 'bg-primary-subtle text-primary-text' : 'text-text-muted hover:text-text-strong'"
+            :aria-current="view === tab.value ? 'page' : undefined"
+            @click="view = tab.value"
+          >
+            {{ tab.label }}
+          </button>
+        </nav>
+        <p v-if="totals" class="text-caption font-caption text-text-muted" title="Estimated tokens in all enabled entries">
+          ~{{ totals.total.toLocaleString() }} tokens · ~{{ totals.constant.toLocaleString() }} always active
+        </p>
         <div class="ml-auto flex flex-wrap items-center gap-1">
           <AppButton size="sm" variant="ghost" icon="lucide:undo-2" :disabled="!store.canUndo" :title="store.undoLabel ? `Undo: ${store.undoLabel}` : 'Undo'" aria-label="Undo" @click="undo" />
           <AppButton size="sm" variant="ghost" icon="lucide:redo-2" :disabled="!store.canRedo" :title="store.redoLabel ? `Redo: ${store.redoLabel}` : 'Redo'" aria-label="Redo" @click="redo" />
@@ -29,7 +45,13 @@
         </div>
       </div>
 
-      <div class="flex min-h-0 flex-1">
+      <div v-if="view === 'test'" class="min-h-0 flex-1 overflow-y-auto">
+        <EditorTesterView :book="book" @open="openFromView" />
+      </div>
+      <div v-else-if="view === 'checks'" class="min-h-0 flex-1 overflow-y-auto">
+        <EditorChecksView :book="book" @open="openFromView" />
+      </div>
+      <div v-else class="flex min-h-0 flex-1">
         <!-- Tree -->
         <aside
           class="min-h-0 w-full shrink-0 border-r border-border bg-surface-1 md:flex md:w-80 lg:w-96"
@@ -124,6 +146,7 @@ import { createEntryOperation, duplicateEntryOperation } from '~/lorebook/comman
 import { buildChildIndex, subtreeOf } from '~/lorebook/hierarchy'
 import { OperationError, type BookPatch, type EntryPatch, type Operation } from '~/lorebook/operations'
 import { NO_FILTERS, type EntryFilters } from '~/lorebook/search'
+import { bookTokens } from '~/lorebook/tokens'
 import { findTemplate, newEntryFromTemplate, templateFromEntry } from '~/lorebook/templates'
 import { parentIds, withAncestorsExpanded } from '~/lorebook/tree'
 import { loadBook } from '~/storage/db'
@@ -142,6 +165,19 @@ const expanded = ref(new Set<string>())
 const filters = ref<EntryFilters>({ ...NO_FILTERS })
 const showEntryOnSmall = ref(false)
 
+const VIEWS = [
+  { value: 'edit', label: 'Edit' },
+  { value: 'test', label: 'Trigger tester' },
+  { value: 'checks', label: 'Keyword checks' },
+] as const
+const view = ref<(typeof VIEWS)[number]['value']>('edit')
+const totals = computed(() => (book.value ? bookTokens(book.value) : null))
+
+function openFromView(id: string) {
+  view.value = 'edit'
+  select(id)
+}
+
 const entry = computed(() => (book.value && selectedId.value ? (book.value.entries[selectedId.value] ?? null) : null))
 
 /* ---------- loading ---------- */
@@ -152,6 +188,7 @@ async function load(id: string | undefined) {
   expanded.value = new Set()
   filters.value = { ...NO_FILTERS }
   showEntryOnSmall.value = false
+  view.value = 'edit'
   try {
     if (!id) {
       store.close()

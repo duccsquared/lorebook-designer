@@ -7,7 +7,7 @@
       <fieldset class="space-y-3 rounded-card border border-border p-4">
         <legend class="px-1 text-secondary font-secondary text-text-strong">Scanning</legend>
         <p class="text-caption font-caption text-text-muted">
-          These are saved in the lorebook and used by SillyTavern when you import it there. Leave a field empty to keep SillyTavern's own value.
+          These are kept in the lorebook file, in the fields character cards use. SillyTavern has its own global World Info settings and may not apply them. The trigger tester has separate settings.
         </p>
         <div class="grid gap-4 sm:grid-cols-2">
           <AppInput :model-value="book.scanSettings.scanDepth ?? ''" type="number" label="Scan depth" hint="Messages to look through for keywords" @update:model-value="setScan({ scanDepth: toNullable($event) })" />
