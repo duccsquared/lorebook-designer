@@ -140,7 +140,7 @@ Scan depth, token budget and recursion are global settings in SillyTavern, not p
 - Stream long text, with a cancel button.
 - Show estimated cost before large jobs and actual cost afterwards.
 
-**Generate and edit.** Context is the entry, its parent, sibling titles, linked entries and the template. Results appear as a before-and-after comparison.
+**Generate and edit.** Context is the entry, the lorebook description, its parent, sibling titles, child and linked entries and the template. Results appear as a before-and-after comparison.
 
 **Organize.** Send the tree as titles and summaries, not full content. The model returns operations. On the review screen:
 - each operation can be accepted or rejected;
@@ -169,7 +169,7 @@ Each phase ends in something usable.
 | 1. Data (done) | Schema, operations, history, native save/load, autosave, SillyTavern import/export | A real lorebook round-trips with no lost fields |
 | 2. Editor (done) | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
 | 3. Testing tools (done; comparison with SillyTavern pending) | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
-| 4. AI basics | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |
+| 4. AI basics (done; not yet tried with a real model) | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |
 | 5. AI at scale | Organizer, review screen, consistency checker | A bulk change can be partly accepted and undone |
 | 6. Polish | Mobile navigation, accessibility, errors, deployment | Deployed as a static site |
 

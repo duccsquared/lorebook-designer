@@ -12,5 +12,5 @@
     "baseUrl": ".",
     "paths": { "~/*": ["app/*"] }
   },
-  "include": ["app/lorebook/**/*.ts", "app/storage/**/*.ts", "app/stores/**/*.ts", "tests/**/*.ts"]
+  "include": ["app/ai/**/*.ts", "app/lorebook/**/*.ts", "app/storage/**/*.ts", "app/stores/**/*.ts", "tests/**/*.ts"]
 }

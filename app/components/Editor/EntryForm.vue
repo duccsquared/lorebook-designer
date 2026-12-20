@@ -23,6 +23,7 @@
         />
       </div>
       <div class="flex flex-wrap items-center gap-1 pt-7">
+        <AppButton size="sm" variant="outline" icon="lucide:sparkles" @click="$emit('ai-write')">Write with AI</AppButton>
         <AppButton size="sm" variant="ghost" icon="lucide:arrow-up" aria-label="Move up" title="Move up" :disabled="position <= 1" @click="$emit('nudge', -1)" />
         <AppButton size="sm" variant="ghost" icon="lucide:arrow-down" aria-label="Move down" title="Move down" :disabled="position >= siblingCount" @click="$emit('nudge', 1)" />
         <AppButton size="sm" variant="ghost" icon="lucide:folder-input" aria-label="Move to another parent" title="Move to another parent" @click="$emit('move-to')" />
@@ -82,6 +83,7 @@
         hint="The entry becomes active when one of these appears in the chat. Wrap a pattern in slashes, such as /dragons?/i, for a regular expression."
         @update:model-value="patch({ keys: $event })"
       />
+      <AppButton size="sm" variant="outline" icon="lucide:sparkles" @click="$emit('ai-keywords')">Suggest keywords</AppButton>
       <EditorChipInput
         :model-value="entry.secondaryKeys"
         label="Secondary keywords"
@@ -209,6 +211,8 @@ const emit = defineEmits<{
   (e: 'nudge', delta: -1 | 1): void
   (e: 'save-template'): void
   (e: 'pick-links'): void
+  (e: 'ai-write'): void
+  (e: 'ai-keywords'): void
 }>()
 
 const selectiveLogicOptions = [

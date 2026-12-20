@@ -9,6 +9,12 @@
       </p>
     </div>
 
+    <div v-if="silent.length" class="flex flex-wrap items-center gap-2">
+      <AppButton size="sm" variant="outline" icon="lucide:sparkles" @click="$emit('suggest', silent.slice(0, MAX_KEYWORD_ENTRIES))">
+        Suggest keywords for entries without any ({{ Math.min(silent.length, MAX_KEYWORD_ENTRIES) }}{{ silent.length > MAX_KEYWORD_ENTRIES ? ` of ${silent.length}` : '' }})
+      </AppButton>
+    </div>
+
     <div v-if="findings.length" class="flex flex-wrap gap-1.5">
       <button
         v-for="chip in chips"
@@ -55,10 +61,12 @@
 import { computed, ref } from 'vue'
 import { Icon } from '@iconify/vue'
 import { checkKeywords, type Finding, type Severity } from '~/lorebook/checks'
+import { inTreeOrder } from '~/lorebook/hierarchy'
 import type { Entry, Lorebook } from '~/lorebook/types'
+import { MAX_KEYWORD_ENTRIES } from '~/ai/keywords'
 
 const props = defineProps<{ book: Lorebook }>()
-defineEmits<{ (e: 'open', id: string): void }>()
+defineEmits<{ (e: 'open', id: string): void; (e: 'suggest', ids: string[]): void }>()
 
 const MAX_LISTED = 12
 const ICONS: Record<Severity, string> = { problem: 'lucide:circle-alert', warning: 'lucide:triangle-alert', info: 'lucide:info' }
@@ -66,6 +74,11 @@ const COLOURS: Record<Severity, string> = { problem: 'text-danger-text', warning
 
 const shown = ref<Severity | 'all'>('all')
 const findings = computed(() => checkKeywords(props.book))
+const silent = computed(() =>
+  inTreeOrder(props.book)
+    .filter((e) => e.enabled && !e.constant && !e.keys.some((k) => k.trim()))
+    .map((e) => e.id),
+)
 const count = (severity: Severity) => findings.value.filter((f) => f.severity === severity).length
 const chips = computed(() => [
   { value: 'all' as const, label: 'All', count: findings.value.length },

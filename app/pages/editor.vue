@@ -49,7 +49,7 @@
         <EditorTesterView :book="book" @open="openFromView" />
       </div>
       <div v-else-if="view === 'checks'" class="min-h-0 flex-1 overflow-y-auto">
-        <EditorChecksView :book="book" @open="openFromView" />
+        <EditorChecksView :book="book" @open="openFromView" @suggest="keywordIds = $event" />
       </div>
       <div v-else class="flex min-h-0 flex-1">
         <!-- Tree -->
@@ -92,6 +92,8 @@
               @nudge="nudge"
               @save-template="templateOpen = true"
               @pick-links="linksOpen = true"
+              @ai-write="aiEntryId = entry.id"
+              @ai-keywords="keywordIds = [entry.id]"
             />
           </div>
           <div v-else class="flex h-full flex-col items-center justify-center gap-3 p-10 text-center">
@@ -105,6 +107,8 @@
       </div>
 
       <!-- Dialogs -->
+      <EditorAiEntryModal :book="book" :entry-id="aiEntryId" @close="aiEntryId = null" @apply="applyDraft" />
+      <EditorAiKeywordModal :book="book" :ids="keywordIds" @close="keywordIds = null" @add="addKeyword" />
       <EditorNewEntryModal
         :open="newOpen"
         :book="book"
@@ -189,6 +193,8 @@ async function load(id: string | undefined) {
   filters.value = { ...NO_FILTERS }
   showEntryOnSmall.value = false
   view.value = 'edit'
+  aiEntryId.value = null
+  keywordIds.value = null
   try {
     if (!id) {
       store.close()
@@ -414,6 +420,21 @@ function saveTemplate(name: string, description: string) {
   if (run('Save template', [{ type: 'updateBook', patch: { templates: [...book.value.templates, template] } }])) {
     showSuccess('Template saved', template.name)
   }
+}
+
+/* ---------- AI ---------- */
+
+const aiEntryId = ref<string | null>(null)
+const keywordIds = ref<string[] | null>(null)
+
+// One change, so a single undo takes back everything that was applied
+function applyDraft(id: string, patch: EntryPatch) {
+  if (run('Apply AI text', [{ type: 'update', id, patch }])) aiEntryId.value = null
+}
+
+function addKeyword(id: string, keyword: string) {
+  const target = book.value?.entries[id]
+  if (target) run('Add keyword', [{ type: 'update', id, patch: { keys: [...target.keys, keyword] } }])
 }
 
 /* ---------- lorebook ---------- */

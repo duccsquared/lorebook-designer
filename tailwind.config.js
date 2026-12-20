@@ -49,7 +49,7 @@ module.exports = {
           ...colors.teal,
           subtle: "var(--secondary-subtle)",
           muted: "var(--secondary-muted)",
-          DEFAULT: "var(--secondary)",
+          // No DEFAULT: `text-secondary` is a type size, and must not also set a colour
           hover: "var(--secondary-hover)",
           text: "var(--secondary-text)",
         },
