@@ -170,7 +170,7 @@ Each phase ends in something usable.
 | 2. Editor (done) | Library, tree, editor, summaries, `{{children}}`, links, templates, search | A lorebook can be written by hand from start to export |
 | 3. Testing tools (done; comparison with SillyTavern pending) | Token counts, local keyword checks, trigger tester | Results match SillyTavern on sample texts |
 | 4. AI basics (done; not yet tried with a real model) | Settings, OpenRouter client, generate/edit, keyword suggestions | One entry can be generated, reviewed and applied |
-| 5. AI at scale | Organizer, review screen, consistency checker | A bulk change can be partly accepted and undone |
+| 5. AI at scale (done; not yet tried with a real model) | Organizer, review screen, consistency checker | A bulk change can be partly accepted and undone |
 | 6. Polish | Mobile navigation, accessibility, errors, deployment | Deployed as a static site |
 
 ## 9. Skeleton changes (phase 0 unless noted)

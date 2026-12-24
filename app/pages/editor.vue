@@ -45,13 +45,20 @@
         </div>
       </div>
 
+      <!-- Kept alive while hidden, so that suggestions are still there when you come back -->
+      <div v-show="view === 'organize'" class="min-h-0 flex-1 overflow-y-auto">
+        <EditorOrganizeView :book="book" :active="view === 'organize'" :selected-id="selectedId" :apply="applyBatch" />
+      </div>
+      <div v-show="view === 'consistency'" class="min-h-0 flex-1 overflow-y-auto">
+        <EditorConsistencyView :book="book" :selected-id="selectedId" :apply="applyBatch" @open="openFromView" />
+      </div>
       <div v-if="view === 'test'" class="min-h-0 flex-1 overflow-y-auto">
         <EditorTesterView :book="book" @open="openFromView" />
       </div>
       <div v-else-if="view === 'checks'" class="min-h-0 flex-1 overflow-y-auto">
         <EditorChecksView :book="book" @open="openFromView" @suggest="keywordIds = $event" />
       </div>
-      <div v-else class="flex min-h-0 flex-1">
+      <div v-else-if="view === 'edit'" class="flex min-h-0 flex-1">
         <!-- Tree -->
         <aside
           class="min-h-0 w-full shrink-0 border-r border-border bg-surface-1 md:flex md:w-80 lg:w-96"
@@ -173,6 +180,8 @@ const VIEWS = [
   { value: 'edit', label: 'Edit' },
   { value: 'test', label: 'Trigger tester' },
   { value: 'checks', label: 'Keyword checks' },
+  { value: 'organize', label: 'Organize' },
+  { value: 'consistency', label: 'Consistency' },
 ] as const
 const view = ref<(typeof VIEWS)[number]['value']>('edit')
 const totals = computed(() => (book.value ? bookTokens(book.value) : null))
@@ -435,6 +444,14 @@ function applyDraft(id: string, patch: EntryPatch) {
 function addKeyword(id: string, keyword: string) {
   const target = book.value?.entries[id]
   if (target) run('Add keyword', [{ type: 'update', id, patch: { keys: [...target.keys, keyword] } }])
+}
+
+// Several changes as one step, so a single Undo takes them all back
+function applyBatch(label: string, operations: Operation[]): boolean {
+  if (!operations.length) return false
+  const ok = run(label, operations) !== null
+  if (ok) showSuccess('Applied', `${label}. Undo takes it back in one step.`)
+  return ok
 }
 
 /* ---------- lorebook ---------- */
